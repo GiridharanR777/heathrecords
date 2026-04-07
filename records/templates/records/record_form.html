@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}New record — Medical Records{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{% if edit_mode %}Edit medical record{% else %}Add medical record{% endif %}</h1>
+  <form method="post" action="" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <ul class="errorlist">{{ form.non_field_errors }}</ul>
+    {% endif %}
+    <label for="id_title">Title</label>
+    {{ form.title }}
+    {% if form.title.errors %}<ul class="errorlist">{{ form.title.errors }}</ul>{% endif %}
+
+    <label for="id_record_type">Record type</label>
+    {{ form.record_type }}
+    {% if form.record_type.errors %}<ul class="errorlist">{{ form.record_type.errors }}</ul>{% endif %}
+
+    <label for="id_disease">Disease</label>
+    {{ form.disease }}
+    <label for="id_medications">Medications</label>
+    {{ form.medications }}
+    <label for="id_allergies">Allergies</label>
+    {{ form.allergies }}
+    <label for="id_notes">Notes</label>
+    {{ form.notes }}
+
+    <label for="id_file">Upload document (PDF or image, optional)</label>
+    {{ form.file }}
+    {% if form.file.errors %}<ul class="errorlist">{{ form.file.errors }}</ul>{% endif %}
+
+    <div style="margin-top:1rem;" class="row-actions">
+      <button type="submit" class="btn-primary">{% if edit_mode %}Update record{% else %}Save record{% endif %}</button>
+      <a href="{% url 'records:patient_dashboard' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

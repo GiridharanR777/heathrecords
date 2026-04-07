@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}Patient dashboard — Medical Records{% endblock %}
+{% block content %}
+<h1>My medical records</h1>
+<p class="muted">Add entries for conditions, medications, allergies, and notes. Upload PDF or image reports when needed.</p>
+<div class="row-actions mb-4">
+    <a href="{% url 'records:record_create' %}" class="btn btn-primary">Add new record</a>
+    <a href="{% url 'records:emergency_access' request.user.username %}" class="btn btn-danger" target="_blank">View Emergency Access</a>
+</div>
+
+<div class="card">
+  <h2>Summary</h2>
+  <div class="row-actions">
+    <span>Total records: <strong>{{ total_records }}</strong></span>
+    <span>Total versions: <strong>{{ total_versions }}</strong></span>
+    <span>Verified: <strong>{{ verified_records }}</strong></span>
+    <span>Unverified: <strong>{{ unverified_records }}</strong></span>
+  </div>
+</div>
+
+<div class="card bg-light">
+  <div class="d-flex justify-content-between">
+    <h2>Health Profile & Summary</h2>
+  </div>
+  <div class="row mt-2">
+    <div class="col-12">
+        <p><strong>Blood Group:</strong> {{ health_profile.blood_group|default:"Not specified" }}</p>
+        <p><strong>Allergies:</strong><br>{{ health_profile.allergies|default:"None listed"|linebreaksbr }}</p>
+        <p><strong>Critical Conditions:</strong><br>{{ health_profile.critical_conditions|default:"None listed"|linebreaksbr }}</p>
+    </div>
+  </div>
+  
+  <h4 class="mt-3">Update Profile</h4>
+  <form method="post" class="mt-2">
+    {% csrf_token %}
+    {{ health_form.as_p }}
+    <button type="submit" name="update_health" class="btn btn-sm btn-secondary">Save Health Profile</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Search and filter</h2>
+  <form method="get" class="row-actions">
+    <input type="text" name="q" value="{{ filters.q }}" placeholder="Search title">
+    <select name="record_type">
+      <option value="">All types</option>
+      {% for value, label in record_type_choices %}
+        <option value="{{ value }}" {% if filters.record_type == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Apply</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Doctor access consent</h2>
+  {% if doctors %}
+    <table>
+      <thead>
+        <tr>
+          <th>Doctor</th>
+          <th>Access</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for doctor in doctors %}
+          <tr>
+            <td>Dr. {{ doctor.user.username }}</td>
+            <td>
+              {% if doctor.user_id in consented_doctor_ids %}
+                Granted
+              {% else %}
+                Not granted
+              {% endif %}
+            </td>
+            <td>
+              {% if doctor.user_id in consented_doctor_ids %}
+                <form method="post" action="{% url 'records:revoke_consent' doctor.user_id %}">
+                  {% csrf_token %}
+                  <button type="submit">Revoke</button>
+                </form>
+              {% else %}
+                <form method="post" action="{% url 'records:grant_consent' doctor.user_id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn-primary">Grant</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">No doctor accounts available.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Secure sharing links</h2>
+  <form method="post" action="{% url 'records:create_share_link' %}" class="row-actions">
+    {% csrf_token %}
+    {{ share_form.record }}
+    {{ share_form.doctor }}
+    {{ share_form.expires_in_hours }}
+    <button type="submit" class="btn-primary">Generate temporary link</button>
+  </form>
+  {% if share_links %}
+    <table style="margin-top:0.75rem;">
+      <thead>
+        <tr>
+          <th>Record</th>
+          <th>Doctor</th>
+          <th>Expires</th>
+          <th>Status</th>
+          <th>Link</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for link in share_links %}
+          <tr>
+            <td>{{ link.record.title }}</td>
+            <td>{{ link.doctor.username }}</td>
+            <td>{{ link.expires_at|date:"Y-m-d H:i" }}</td>
+            <td>
+              {% if link.is_active and not link.is_expired %}Active{% else %}Expired{% endif %}
+            </td>
+            <td><code>/share/{{ link.token }}/</code></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">No secure links generated yet.</p>
+  {% endif %}
+  <hr style="margin: 1.5rem 0;">
+  
+  <h3>Global access (Temporary access for ANY authorized doctor)</h3>
+  <form method="post" action="{% url 'records:create_global_link' %}" class="row-actions mt-2">
+    {% csrf_token %}
+    <label>Expires in (hours): <input type="number" name="expires_in_hours" value="24" min="1" max="168" style="width: 80px;"></label>
+    <button type="submit" class="btn-primary">Generate Global Link</button>
+  </form>
+  {% if global_links %}
+    <table style="margin-top:0.75rem;">
+      <thead><tr><th>Expires</th><th>Status</th><th>Link</th></tr></thead>
+      <tbody>
+        {% for glink in global_links %}
+        <tr>
+          <td>{{ glink.expires_at|date:"Y-m-d H:i" }}</td>
+          <td>{% if not glink.is_expired %}Active{% else %}Expired{% endif %}</td>
+          <td><code>/global-share/{{ glink.token }}/</code></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">No global links active.</p>
+  {% endif %}
+</div>
+
+{% if records %}
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Type</th>
+          <th>Version</th>
+          <th>Status</th>
+          <th>Source</th>
+          <th>Created</th>
+          <th>Verified by</th>
+          <th>Verified at</th>
+          <th>File</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td><strong>{{ r.title }}</strong>
+            {% if r.description %}<div class="muted" style="white-space:pre-wrap;margin-top:0.35rem;">{{ r.description }}</div>{% endif %}
+          </td>
+          <td>{{ r.get_record_type_display }}</td>
+          <td>v{{ r.version_number }}</td>
+          <td>{{ r.get_status_display }}</td>
+          <td>{{ r.get_source_display }}</td>
+          <td>{{ r.created_at|date:"Y-m-d H:i" }}</td>
+          <td>{% if r.verified_by %}{{ r.verified_by.username }}{% else %}—{% endif %}</td>
+          <td>{% if r.verified_at %}{{ r.verified_at|date:"Y-m-d H:i" }}{% else %}—{% endif %}</td>
+          <td>{% if r.file %}<a href="{{ r.file.url }}">Download</a>{% else %}—{% endif %}</td>
+          <td>
+            {% if r.status == 'UNVERIFIED' %}
+              <a href="{% url 'records:record_edit' r.pk %}">Edit</a>
+            {% else %}
+              <span class="muted">Locked</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="card">
+    <p class="muted">No records yet. Use &quot;Add new record&quot; to create your first entry.</p>
+  </div>
+{% endif %}
+
+<div class="card">
+  <h2>Timeline</h2>
+  {% if timeline_records %}
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Title</th>
+          <th>Type</th>
+          <th>Version</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in timeline_records %}
+          <tr>
+            <td>{{ item.created_at|date:"Y-m-d H:i" }}</td>
+            <td>{{ item.title }}</td>
+            <td>{{ item.get_record_type_display }}</td>
+            <td>v{{ item.version_number }}</td>
+            <td>{{ item.get_status_display }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">No timeline entries yet.</p>
+  {% endif %}
+  <div class="mt-3">
+    <a href="{% url 'records:timeline_view' %}" class="btn btn-outline-primary">View Full Timeline</a>
+  </div>
+</div>
+{% endblock %}

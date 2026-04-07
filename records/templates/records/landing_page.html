@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Welcome - Medical CMR{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mt-5">
+    <div class="col-md-6">
+        <h1 class="display-4 fw-bold">Centralized Medical Record System</h1>
+        <p class="lead mt-3">Securely store, manage, and share your medical history with trusted doctors. Our platform ensures that your health data is organized, verifiable, and available instantly when you need it.</p>
+        
+        <div class="mt-4">
+            <h3>Features:</h3>
+            <ul class="list-unstyled">
+                <li><i class="bi bi-check-circle-fill text-success me-2"></i> Comprehensive Health Profiles</li>
+                <li><i class="bi bi-check-circle-fill text-success me-2"></i> Secure OTP Verification</li>
+                <li><i class="bi bi-check-circle-fill text-success me-2"></i> Doctor-verified Records</li>
+                <li><i class="bi bi-check-circle-fill text-success me-2"></i> Temporary Global Access Links</li>
+                <li><i class="bi bi-exclamation-triangle-fill text-danger me-2"></i> Emergency Life-Saving Mode</li>
+            </ul>
+        </div>
+        
+        <div class="mt-5 mb-5">
+            <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-lg me-3 px-4">Login</a>
+            <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary btn-lg px-4 me-3">Register</a>
+            <a href="{% url 'admin:index' %}" class="btn btn-outline-danger btn-lg px-4">Admin Login</a>
+        </div>
+    </div>
+    <div class="col-md-6 d-none d-md-block text-center">
+        <!-- Optional placeholder for a landing page graphic -->
+        <div class="card p-5 rounded-circle d-inline-block d-flex justify-content-center align-items-center" style="width: 350px; height: 350px; border: 2px dashed rgba(124, 58, 237, 0.4) !important;">
+            <i class="bi bi-shield-lock" style="font-size: 8rem; color: #a78bfa;"></i>
+        </div>
+    </div>
+</div>
+{% endblock %}

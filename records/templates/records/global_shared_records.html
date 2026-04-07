@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Shared Records for {{ patient.username }} - Medical CMR{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">Global Shared Records for {{ patient.get_full_name|default:patient.username }}</h2>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Patient Health Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <strong>Blood Group:</strong> {{ health_profile.blood_group|default:"Not specified" }}
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Allergies:</strong><br>
+                        {{ health_profile.allergies|default:"None listed"|linebreaksbr }}
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Critical Conditions:</strong><br>
+                        {{ health_profile.critical_conditions|default:"None listed"|linebreaksbr }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h3 class="mb-3">Chronological Records</h3>
+        <div class="timeline mt-4">
+            {% regroup records by created_at|date:"F Y" as grouped_records %}
+            
+            {% for group in grouped_records %}
+                <h4 class="mt-4 mb-3 text-primary">{{ group.grouper }}</h4>
+                <div class="list-group">
+                    {% for record in group.list %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-1">{{ record.title }}</h5>
+                            <span class="badge {% if record.status == 'VERIFIED' %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ record.get_status_display }}
+                            </span>
+                        </div>
+                        <p class="mb-1">{{ record.description|linebreaksbr|default:"No description provided." }}</p>
+                        <small class="text-muted">Type: {{ record.get_record_type_display }} | Date: {{ record.created_at|date:"M d, Y" }}</small>
+                        {% if record.file %}
+                            <br><a href="{{ record.file.url }}" class="btn btn-sm btn-outline-primary mt-2">View Attachment</a>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% empty %}
+                <div class="alert alert-info">No records shared.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
