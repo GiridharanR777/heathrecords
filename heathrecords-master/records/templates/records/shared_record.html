@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Shared record — Medical Records{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>Shared medical record</h1>
+  <p class="muted">
+    Patient: {{ record.patient.username }} |
+    Expires: {{ link.expires_at|date:"Y-m-d H:i" }}
+  </p>
+</div>
+
+<div class="card">
+  <h2>Current record</h2>
+  <table>
+    <tbody>
+      <tr><th>Title</th><td>{{ record.title }}</td></tr>
+      <tr><th>Type</th><td>{{ record.get_record_type_display }}</td></tr>
+      <tr><th>Version</th><td>v{{ record.version_number }}</td></tr>
+      <tr><th>Status</th><td>{{ record.get_status_display }}</td></tr>
+      <tr><th>Description</th><td style="white-space:pre-wrap;">{{ record.description|default:"—" }}</td></tr>
+      <tr><th>File</th><td>{% if record.file %}<a href="{{ record.file.url }}">Download</a>{% else %}—{% endif %}</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Version history</h2>
+  {% if versions %}
+    <table>
+      <thead>
+        <tr>
+          <th>Version</th>
+          <th>Created</th>
+          <th>Status</th>
+          <th>Verified by</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for version in versions %}
+          <tr>
+            <td>v{{ version.version_number }}</td>
+            <td>{{ version.created_at|date:"Y-m-d H:i" }}</td>
+            <td>{{ version.get_status_display }}</td>
+            <td>{% if version.verified_by %}{{ version.verified_by.username }}{% else %}—{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">No versions available.</p>
+  {% endif %}
+</div>
+{% endblock %}

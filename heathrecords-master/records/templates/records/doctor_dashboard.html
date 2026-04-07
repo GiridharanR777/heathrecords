@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Doctor dashboard — Medical Records{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <h1 class="mb-2">Doctor dashboard</h1>
+    <p class="text-muted mb-0">Review records you can access, including linked family history where available.</p>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-4"><div class="card p-3"><div class="text-muted small">Visible records</div><div class="h4 mb-0">{{ total_records }}</div></div></div>
+  <div class="col-md-4"><div class="card p-3"><div class="text-muted small">Verified</div><div class="h4 mb-0">{{ verified_records }}</div></div></div>
+  <div class="col-md-4"><div class="card p-3"><div class="text-muted small">Unverified</div><div class="h4 mb-0">{{ unverified_records }}</div></div></div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body p-4">
+    <h2 class="h5 mb-3">Search and filter</h2>
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label text-muted small mb-1">Search title or patient</label>
+        <input type="text" name="q" value="{{ filters.q }}" placeholder="Search title or patient name" class="form-control">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label text-muted small mb-1">Type</label>
+        <select name="record_type" class="form-select">
+          <option value="">All types</option>
+          {% for value, label in record_type_choices %}
+            <option value="{{ value }}" {% if filters.record_type == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label text-muted small mb-1">Status</label>
+        <select name="status" class="form-select">
+          <option value="">All statuses</option>
+          {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Apply</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <ul class="nav nav-tabs patient-dashboard-tabs px-3 pt-3" id="doctorDashTabs" role="tablist">
+      <li class="nav-item"><button class="nav-link active" id="doc-tab-records" data-bs-toggle="tab" data-bs-target="#doc-pane-records" type="button">Records</button></li>
+      <li class="nav-item"><button class="nav-link" id="doc-tab-timeline" data-bs-toggle="tab" data-bs-target="#doc-pane-timeline" type="button">Timeline</button></li>
+      <li class="nav-item"><button class="nav-link" id="doc-tab-access" data-bs-toggle="tab" data-bs-target="#doc-pane-access" type="button">Access history</button></li>
+    </ul>
+    <div class="tab-content p-4">
+      <div class="tab-pane fade show active" id="doc-pane-records">
+        {% if records %}
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Title</th>
+                <th>Hospital</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in records %}
+              <tr>
+                <td>{{ r.patient.username }}</td>
+                <td><a href="{% url 'records:record_detail' r.pk %}">{{ r.title }}</a></td>
+                <td>{{ r.hospital_name|default:"—" }}</td>
+                <td>{{ r.get_status_display }}</td>
+                <td>{{ r.created_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                  {% if r.status == 'UNVERIFIED' %}
+                    <form method="post" action="{% url 'records:record_verify' r.pk %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-primary btn-sm">Verify</button>
+                    </form>
+                  {% else %}
+                    <span class="text-muted">Verified</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No records available.</p>
+        {% endif %}
+      </div>
+      <div class="tab-pane fade" id="doc-pane-timeline">
+        {% if timeline_records %}
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Patient</th>
+                <th>Title</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in timeline_records %}
+              <tr>
+                <td>{{ item.created_at|date:"Y-m-d H:i" }}</td>
+                <td>{{ item.patient.username }}</td>
+                <td>{{ item.title }}</td>
+                <td>{{ item.get_status_display }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No timeline entries yet.</p>
+        {% endif %}
+      </div>
+      <div class="tab-pane fade" id="doc-pane-access">
+        {% if access_history %}
+        <div class="table-responsive">
+          <table>
+            <thead><tr><th>Doctor</th><th>Patient</th><th>Timestamp</th></tr></thead>
+            <tbody>
+              {% for log in access_history %}
+              <tr>
+                <td>{{ log.doctor.username }}</td>
+                <td>{{ log.patient.username }}</td>
+                <td>{{ log.accessed_at|date:"Y-m-d H:i" }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No access history yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

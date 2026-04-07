@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Register — Medical Records{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-center align-items-center py-4">
+  <div class="card w-100 p-4" style="max-width: 400px;">
+    <h1 class="h4 mb-3">Register</h1>
+    <form method="post" action="" class="d-grid gap-3">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <ul class="errorlist mb-0">{{ form.non_field_errors }}</ul>
+      {% endif %}
+
+      <div>
+        <label for="id_username" class="form-label mb-1">Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}<ul class="errorlist">{{ form.username.errors }}</ul>{% endif %}
+      </div>
+
+      <div>
+        <label for="id_email" class="form-label mb-1">Email address</label>
+        {{ form.email }}
+        {% if form.email.errors %}<ul class="errorlist">{{ form.email.errors }}</ul>{% endif %}
+      </div>
+
+      <div>
+        <label for="id_password1" class="form-label mb-1">Password</label>
+        {{ form.password1 }}
+        {% if form.password1.errors %}<ul class="errorlist">{{ form.password1.errors }}</ul>{% endif %}
+      </div>
+
+      <div>
+        <label for="id_password2" class="form-label mb-1">Confirm password</label>
+        {{ form.password2 }}
+        {% if form.password2.errors %}<ul class="errorlist">{{ form.password2.errors }}</ul>{% endif %}
+      </div>
+
+      <fieldset style="border:0;padding:0;margin:0;">
+        <legend class="small text-muted mb-2">I am a</legend>
+        {{ form.role }}
+        {% if form.role.errors %}<ul class="errorlist">{{ form.role.errors }}</ul>{% endif %}
+      </fieldset>
+
+      <button type="submit" class="btn btn-primary w-100">Register</button>
+      <a href="{% url 'accounts:login' %}" class="small">Already have an account?</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

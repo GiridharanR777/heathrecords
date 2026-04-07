@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Family records — Medical Records{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body p-4">
+    <h1 class="h4 mb-2">Family records</h1>
+    <p class="text-muted mb-4">
+      Viewing records for <strong>{{ family_link.related_user.username }}</strong> ({{ family_link.relation }}).
+    </p>
+    {% if records %}
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Hospital</th>
+              <th>Type</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for record in records %}
+              <tr>
+                <td><a href="{% url 'records:record_detail' record.pk %}">{{ record.title }}</a></td>
+                <td>{{ record.hospital_name|default:"—" }}</td>
+                <td>{{ record.get_record_type_display }}</td>
+                <td>{{ record.created_at|date:"Y-m-d H:i" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted mb-0">No records found for this family member.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Log in — Medical Records{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-center align-items-center py-4">
+  <div class="card w-100 p-4" style="max-width: 400px;">
+    <h1 class="h4 mb-3">Log in</h1>
+    <form method="post" action="" class="d-grid gap-3">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <ul class="errorlist mb-0">{{ form.non_field_errors }}</ul>
+      {% endif %}
+      <div>
+        <label for="id_username" class="form-label mb-1">Username</label>
+        {{ form.username }}
+      </div>
+      <div>
+        <label for="id_password" class="form-label mb-1">Password</label>
+        {{ form.password }}
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Log in</button>
+      <div class="d-flex justify-content-between flex-wrap gap-2 small">
+        <a href="{% url 'accounts:register' %}">Create an account</a>
+        <a href="{% url 'accounts:password_reset' %}" class="text-muted">Forgot password?</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Emergency Access - Medical CMR{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8">
+        <div class="card border-danger shadow">
+            <div class="card-header bg-danger text-white">
+                <h3 class="mb-0 text-center"><i class="bi bi-exclamation-triangle-fill me-2"></i>Emergency Access Portal</h3>
+            </div>
+            <div class="card-body p-4">
+                <h4 class="mb-4 text-center">Patient: {{ patient.get_full_name|default:patient.username }}</h4>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-4 fw-bold">Blood Group:</div>
+                    <div class="col-sm-8 text-danger fw-bold fs-5">{{ health_profile.blood_group|default:"Not specified" }}</div>
+                </div>
+                <hr>
+                <div class="row mb-3">
+                    <div class="col-sm-4 fw-bold">Allergies:</div>
+                    <div class="col-sm-8">
+                        {% if health_profile.allergies %}
+                            <p class="text-danger fw-bold">{{ health_profile.allergies|linebreaksbr }}</p>
+                        {% else %}
+                            <p class="text-muted">No known allergies specified.</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <hr>
+                <div class="row mb-3">
+                    <div class="col-sm-4 fw-bold">Critical Conditions:</div>
+                    <div class="col-sm-8">
+                        {% if health_profile.critical_conditions %}
+                            <p class="text-danger fw-bold">{{ health_profile.critical_conditions|linebreaksbr }}</p>
+                        {% else %}
+                            <p class="text-muted">No critical conditions specified.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer text-center">
+                <small class="text-muted">This page provides life-saving information only.</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

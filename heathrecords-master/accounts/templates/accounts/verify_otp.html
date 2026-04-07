@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Verify OTP - Medical CMR{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="card-title text-center mb-4">Verify Your Email</h3>
+                <p class="text-center text-muted">Please enter the 6-digit code sent to your email address.</p>
+                
+                <form method="post" action="{% url 'accounts:verify_otp' user_id %}">
+{% csrf_token %}
+                    <div class="mb-3">
+                        <label for="otp" class="form-label">OTP Code</label>
+                        <input type="text" name="otp" id="otp" class="form-control" required maxlength="6" pattern="\d{6}" title="Please enter a 6-digit number">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Verify</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
